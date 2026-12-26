@@ -1,0 +1,16 @@
+{
+  "actorSpecification": 1,
+  "name": "b2b-pricing-paywall-diff-mcp",
+  "title": "B2B SaaS Pricing & Stealth Paywall Diff MCP Server (Zero-LLM)",
+  "description": "Deterministic sub-5ms MCP server & API that extracts B2B SaaS pricing tiers and detects stealth price hikes, seat-minimum changes, and enterprise paywall shifts.",
+  "version": "1.0.0",
+  "usesStandbyMode": true,
+  "webServerMcpPath": "/mcp",
+  "input": "./input_schema.json",
+  "dockerfile": "../Dockerfile",
+  "defaultRunOptions": {
+    "build": "latest",
+    "memoryMbytes": 256,
+    "timeoutSecs": 3600
+  }
+}

@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PricePulse — 24/7 Competitor SaaS Pricing Watchdog, Battlecards &amp; MCP</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0f172a;
+      --surface-2: #16213a;
+      --border: #24324f;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --danger: #fb7185;
+      --warn: #fbbf24;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at 50% 0%, #111d38 0%, var(--bg) 52%);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.55;
+      padding-bottom: 72px;
+    }
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+    header {
+      border-bottom: 1px solid rgba(36, 50, 79, 0.8);
+      padding: 16px 0;
+      background: rgba(7, 11, 20, 0.88);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(10px);
+    }
+    .nav { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .brand { font-weight: 800; font-size: 1.15rem; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; }
+    .pill-green {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .nav-links { display: flex; align-items: center; gap: 12px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 20px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      text-decoration: none;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .btn-sm { padding: 8px 14px; font-size: 0.82rem; }
+    .btn-primary { background: var(--accent); color: #03150e; }
+    .btn-primary:hover { background: var(--accent-dark); color: #ffffff; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+    .btn-secondary:hover { border-color: var(--accent); }
+
+    .hero { padding: 52px 0 32px; text-align: center; }
+    .hero h1 {
+      font-size: clamp(1.95rem, 3.8vw, 2.9rem);
+      line-height: 1.14;
+      letter-spacing: -0.03em;
+      max-width: 880px;
+      margin: 0 auto 16px;
+    }
+    .hero p { color: var(--muted); max-width: 720px; margin: 0 auto 26px; font-size: 1.04rem; }
+    .steps-bar {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 28px;
+      padding: 10px 16px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+    }
+    .steps-bar span.arrow { color: var(--accent); font-weight: 800; }
+
+    .showcase-shell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin: 8px 0 54px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+    .preset-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .preset-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .preset-tab {
+      background: #0a101f;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.79rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .preset-tab.active {
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .exec-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 18px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 860px) { .exec-grid { grid-template-columns: 1fr; } }
+
+    .intel-card {
+      background: #0a101f;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .intel-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .badge-danger {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: rgba(251, 113, 133, 0.16);
+      color: var(--danger);
+      border: 1px solid rgba(251, 113, 133, 0.4);
+      white-space: nowrap;
+    }
+    .badge-saved {
+      font-family: var(--mono);
+      font-size: 0.73rem;
+      color: var(--warn);
+      white-space: nowrap;
+    }
+    .headline-text { font-size: 1.05rem; font-weight: 800; margin-bottom: 12px; color: #ffffff; }
+    .diff-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .diff-item {
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: rgba(22, 33, 58, 0.6);
+      border-left: 3px solid var(--danger);
+      font-size: 0.86rem;
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+    .diff-item.paywall { border-left-color: var(--warn); }
+
+    .action-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+    .act-tab {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .act-tab.active { background: var(--surface-2); color: #ffffff; border-color: var(--accent); }
+    .copy-box {
+      background: #060a13;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      min-height: 138px;
+      max-height: 200px;
+      overflow-y: auto;
+      margin-bottom: 10px;
+    }
+    .copy-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .copy-feedback { font-family: var(--mono); font-size: 0.76rem; color: var(--accent); }
+
+    details.raw-editor {
+      margin-top: 10px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+    details.raw-editor summary {
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+      user-select: none;
+    }
+    .editor-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    @media (max-width: 760px) { .editor-grid { grid-template-columns: 1fr; } }
+    textarea {
+      width: 100%;
+      height: 150px;
+      background: #060a13;
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+    }
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+
+    .lockin-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-bottom: 56px;
+    }
+    @media (max-width: 860px) { .lockin-strip { grid-template-columns: 1fr; } }
+    .lockin-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .lockin-card h3 { font-size: 1rem; margin-bottom: 6px; color: #ffffff; }
+    .lockin-card p { font-size: 0.88rem; color: var(--muted); }
+
+    .pricing-section h2 { text-align: center; font-size: 1.8rem; margin-bottom: 8px; }
+    .pricing-sub { text-align: center; color: var(--muted); margin-bottom: 20px; font-size: 0.94rem; }
+    .currency-bar { display: flex; justify-content: center; gap: 8px; margin-bottom: 26px; }
+    .curr-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .curr-btn.active {
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    @media (max-width: 920px) { .pricing-grid { grid-template-columns: 1fr; } }
+    .plan {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .plan.featured { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.35); }
+    .plan h3 { font-size: 1.12rem; margin-bottom: 4px; }
+    .price-num {
+      font-family: var(--mono);
+      font-size: 2rem;
+      font-weight: 800;
+      margin: 10px 0 4px;
+      font-variant-numeric: tabular-nums;
+    }
+    .price-equiv { font-family: var(--mono); font-size: 0.76rem; color: var(--muted); margin-bottom: 16px; }
+    .plan ul { list-style: none; margin-bottom: 22px; }
+    .plan li { font-size: 0.88rem; color: #cbd5e1; padding: 5px 0; }
+    .plan li::before { content: "✓ "; color: var(--accent); font-weight: 700; }
+    .status-banner {
+      margin-top: 16px;
+      font-size: 0.84rem;
+      color: var(--accent);
+      font-family: var(--mono);
+      min-height: 22px;
+      text-align: center;
+    }
+    code {
+      font-family: var(--mono);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.84em;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <span>⚡ PricePulse</span>
+        <span class="pill-green">Zero-Hallucination SaaS Watchdog &amp; MCP</span>
+      </div>
+      <div class="nav-links">
+        <a href="#live-demo" class="btn btn-sm btn-secondary">Live Battlecards</a>
+        <a href="#pricing" class="btn btn-sm btn-primary">Start Monitoring</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Never Miss a Competitor’s Stealth Price Hike or Enterprise Paywall Move Again</h1>
+      <p>Register any rival SaaS pricing URL once. PricePulse remembers every historical baseline automatically and sends your team ready-to-copy Sales Battlecards &amp; Slack alerts in under 2ms.</p>
+      <div class="steps-bar" aria-label="3-Step Workflow">
+        <span><strong>1.</strong> Register Competitor URL Once</span>
+        <span class="arrow">➔</span>
+        <span><strong>2.</strong> Daily Auto-Snapshot &amp; Paywall Diff</span>
+        <span class="arrow">➔</span>
+        <span><strong>3.</strong> Instant Slack Alert &amp; Sales Battlecard</span>
+      </div>
+      <div>
+        <a href="#pricing" class="btn btn-primary" id="hero-cta">Get Autopilot Watchdog (106.50 AED / $29 mo)</a>
+      </div>
+    </section>
+
+    <section class="showcase-shell" id="live-demo" aria-label="Live Stealth Pricing Showcase">
+      <div class="preset-bar">
+        <div class="preset-tabs" id="preset-tabs" role="tablist">
+          <button type="button" class="preset-tab active" data-idx="0">Case 1 · Pro +25% Hike &amp; SSO Paywall</button>
+          <button type="button" class="preset-tab" data-idx="1">Case 2 · Team Plan Hike &amp; Feature Strip</button>
+          <button type="button" class="preset-tab" data-idx="2">Case 3 · Stealth Retention Downgrade</button>
+        </div>
+        <span class="pill-green">0 LLM Hallucinations · &lt;2ms Engine</span>
+      </div>
+
+      <div class="exec-grid">
+        <div class="intel-card">
+          <div class="intel-top">
+            <span class="badge-danger" id="severity-badge">POACH WINDOW OPEN · CRITICAL</span>
+            <span class="badge-saved" id="hours-saved">⏱ Saves ~3.5 hrs/wk manual research</span>
+          </div>
+          <div class="headline-text" id="battle-headline">Loading real-time pricing intelligence...</div>
+          <ul class="diff-list" id="visual-diff-list"></ul>
+        </div>
+
+        <div class="intel-card">
+          <div class="action-tabs">
+            <button type="button" class="act-tab active" data-mode="talktrack">🎯 Sales Battlecard</button>
+            <button type="button" class="act-tab" data-mode="slack">💬 Slack Alert</button>
+            <button type="button" class="act-tab" data-mode="mcp">🔌 Claude / Cursor MCP</button>
+          </div>
+          <div class="copy-box" id="action-output"></div>
+          <div class="copy-row">
+            <span class="copy-feedback" id="copy-feedback">Ready for 1-click team sharing</span>
+            <button type="button" class="btn btn-sm btn-secondary" id="btn-copy-action">Copy to Clipboard</button>
+          </div>
+        </div>
+      </div>
+
+      <details class="raw-editor">
+        <summary>Test With Your Own Competitor Pricing HTML / Text (Custom Sandbox)</summary>
+        <div class="editor-grid">
+          <div>
+            <label for="baseline-input">Saved Baseline Snapshot (Auto-stored in Vault)</label>
+            <textarea id="baseline-input"></textarea>
+          </div>
+          <div>
+            <label for="current-input">Today’s Live Pricing Snapshot</label>
+            <textarea id="current-input"></textarea>
+          </div>
+        </div>
+        <div style="margin-top:10px;text-align:right;">
+          <button type="button" class="btn btn-sm btn-primary" id="btn-run-custom">Run Custom Diff &amp; Generate Battlecard</button>
+        </div>
+      </details>
+    </section>
+
+    <section class="lockin-strip" aria-label="Why Teams Never Cancel">
+      <div class="lockin-card">
+        <h3>1. Zero Copy-Paste Baseline Vault</h3>
+        <p>Drop a competitor URL once. Every daily snapshot builds an irreplaceable 12-month pricing audit timeline you cannot recreate after the fact.</p>
+      </div>
+      <div class="lockin-card">
+        <h3>2. Instant Deal-Closing Battlecards</h3>
+        <p>The minute a competitor hikes rates or hides SSO behind Enterprise, your reps get ready-to-send counter-pitch scripts while rivals are still unaware.</p>
+      </div>
+      <div class="lockin-card">
+        <h3>3. Native MCP for AI Agents</h3>
+        <p>Plug <code>/mcp</code> straight into Claude Desktop, Cursor, or internal RevOps bots with 3 stateful tools and zero LLM token hallucination risk.</p>
+      </div>
+    </section>
+
+    <section class="pricing-section" id="pricing">
+      <h2>Simple, High-ROI Pricing (AED · USD · USDC)</h2>
+      <p class="pricing-sub">Instant access via Stripe Checkout (automatic VAT/Tax compliant) or Apify Pay-Per-Event MCP.</p>
+
+      <div class="currency-bar" role="group" aria-label="Currency Selector">
+        <button type="button" class="curr-btn active" data-curr="AED">AED (UAE Dirham)</button>
+        <button type="button" class="curr-btn" data-curr="USD">USD ($)</button>
+        <button type="button" class="curr-btn" data-curr="USDC">USDC (On-Chain)</button>
+      </div>
+
+      <div class="pricing-grid">
+        <div class="plan">
+          <div>
+            <h3>MCP Pay-Per-Event</h3>
+            <div class="price-num" data-aed="0.15 AED" data-usd="$0.04" data-usdc="0.04 USDC">0.15 AED</div>
+            <div class="price-equiv">per diff call via Apify Store ($0.04 USD)</div>
+            <ul>
+              <li>Zero monthly commitment</li>
+              <li>Streamable HTTP <code>/mcp</code> endpoint</li>
+              <li>Stateful <code>watch_competitor_pricing</code> tool</li>
+              <li>Billed only on valid diff execution</li>
+            </ul>
+          </div>
+          <button type="button" class="btn btn-secondary checkout-btn" data-plan="apify-ppe">Copy MCP Server Config</button>
+        </div>
+
+        <div class="plan featured">
+          <div>
+            <span class="pill-green" style="margin-bottom:8px;display:inline-block;">Most Popular · Autopilot Lock-In</span>
+            <h3>Pro Watchdog &amp; Battlecards</h3>
+            <div class="price-num" data-aed="106.50 AED" data-usd="$29.00" data-usdc="29.00 USDC">106.50 AED</div>
+            <div class="price-equiv">per month (+ applicable tax) · $29.00 USD</div>
+            <ul>
+              <li>25 competitor URLs watched daily</li>
+              <li>12-month historical snapshot vault</li>
+              <li>Instant Slack + Email Sales Battlecards</li>
+              <li>5,000 API &amp; MCP calls / month</li>
+            </ul>
+          </div>
+          <button type="button" class="btn btn-primary checkout-btn" data-plan="stripe-pro-29">Start Pro Watchdog</button>
+        </div>
+
+        <div class="plan">
+          <div>
+            <h3>Scale &amp; RevOps Team</h3>
+            <div class="price-num" data-aed="290.13 AED" data-usd="$79.00" data-usdc="79.00 USDC">290.13 AED</div>
+            <div class="price-equiv">per month (+ applicable tax) · $79.00 USD</div>
+            <ul>
+              <li>150 competitor URLs watched hourly</li>
+              <li>Unlimited historical audit exports</li>
+              <li>Multi-workspace Slack &amp; Webhook routing</li>
+              <li>30,000 API &amp; MCP calls / month</li>
+            </ul>
+          </div>
+          <button type="button" class="btn btn-secondary checkout-btn" data-plan="stripe-scale-79">Start Scale Plan</button>
+        </div>
+      </div>
+      <div class="status-banner" id="checkout-status" role="status"></div>
+    </section>
+  </main>
+
+  <script>
+    let presetsData = [];
+    let currentResult = null;
+    let activeActionMode = "talktrack";
+
+    const MCP_CONFIG_SNIPPET = JSON.stringify({
+      mcpServers: {
+        "pricepulse-b2b-watchdog": {
+          url: "https://wolfpack--b2b-pricing-paywall-diff-mcp.apify.actor/mcp",
+          headers: { Authorization: "Bearer <YOUR_APIFY_OR_API_TOKEN>" }
+        }
+      }
+    }, null, 2);
+
+    function renderVisualOutcome(report, battlecard) {
+      currentResult = { report, battlecard };
+      const shortSev = report.severity === "CRITICAL_PRICE_HIKE" ? "CRITICAL" : report.severity;
+      document.getElementById("severity-badge").textContent =
+        `${battlecard.urgencyBadge === "POACH_WINDOW_OPEN" ? "POACH WINDOW" : battlecard.urgencyBadge} · ${shortSev}`;
+      document.getElementById("hours-saved").textContent =
+        `⏱ ~${battlecard.estimatedHoursSavedPerWeek} hrs/wk saved`;
+      document.getElementById("battle-headline").textContent = battlecard.headline;
+
+      const listEl = document.getElementById("visual-diff-list");
+      const items = [];
+      for (const c of report.tierChanges) {
+        if (c.deltaUsd !== null && c.deltaUsd !== 0) {
+          const sign = c.deltaUsd > 0 ? "+" : "";
+          items.push(`<li class="diff-item">💸 <strong>${c.tierName}</strong>: $${c.previousMonthlyUsd} ➔ $${c.currentMonthlyUsd}/mo (${sign}${c.deltaPct}%)</li>`);
+        }
+      }
+      for (const s of report.paywallShifts) {
+        items.push(`<li class="diff-item paywall">🔒 Paywall Gated: "${s.feature}" (${s.movedFromTier} ➔ ${s.movedToTier})</li>`);
+      }
+      const gatedSet = new Set(report.paywallShifts.map((s) => s.feature.toLowerCase()));
+      for (const c of report.tierChanges) {
+        for (const rem of c.removedFeatures) {
+          if (!gatedSet.has(rem.toLowerCase())) {
+            items.push(`<li class="diff-item">✂️ Quota Cut on <strong>${c.tierName}</strong>: ${rem}</li>`);
+          }
+        }
+      }
+      if (items.length === 0) {
+        items.push(`<li class="diff-item">✅ Zero pricing or feature allowance changes detected.</li>`);
+      }
+      listEl.innerHTML = items.join("");
+      renderActionBox();
+    }
+
+    function renderActionBox() {
+      if (!currentResult) return;
+      const box = document.getElementById("action-output");
+      if (activeActionMode === "talktrack") {
+        box.textContent =
+          `Subject: ${currentResult.battlecard.poachingEmailSubject}\n\n` +
+          `${currentResult.battlecard.salesTalkTrack}`;
+      } else if (activeActionMode === "slack") {
+        box.textContent = currentResult.battlecard.slackDigestMarkdown;
+      } else {
+        box.textContent = MCP_CONFIG_SNIPPET;
+      }
+    }
+
+    async function initStorefront() {
+      const res = await fetch("/api/presets");
+      const data = await res.json();
+      presetsData = data.presets || [];
+      if (presetsData.length > 0) {
+        selectPreset(0);
+      }
+    }
+
+    function selectPreset(idx) {
+      const p = presetsData[idx];
+      if (!p) return;
+      document.querySelectorAll(".preset-tab").forEach((b, i) => {
+        b.classList.toggle("active", i === idx);
+      });
+      document.getElementById("baseline-input").value = p.baseline;
+      document.getElementById("current-input").value = p.current;
+      renderVisualOutcome(p.report, p.battlecard);
+    }
+
+    document.querySelectorAll(".preset-tab").forEach((btn) => {
+      btn.addEventListener("click", () => selectPreset(Number(btn.getAttribute("data-idx"))));
+    });
+
+    document.querySelectorAll(".act-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".act-tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeActionMode = btn.getAttribute("data-mode");
+        renderActionBox();
+      });
+    });
+
+    document.getElementById("btn-copy-action").addEventListener("click", async () => {
+      const text = document.getElementById("action-output").textContent;
+      try { await navigator.clipboard.writeText(text); } catch {}
+      document.getElementById("copy-feedback").textContent = "✓ Copied to clipboard!";
+      setTimeout(() => {
+        document.getElementById("copy-feedback").textContent = "Ready for 1-click team sharing";
+      }, 2000);
+    });
+
+    document.getElementById("btn-run-custom").addEventListener("click", async () => {
+      const res = await fetch("/api/diff", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          vendorName: "Custom Rival SaaS",
+          baselineContent: document.getElementById("baseline-input").value,
+          currentContent: document.getElementById("current-input").value
+        })
+      });
+      const data = await res.json();
+      if (data.report && data.battlecard) {
+        renderVisualOutcome(data.report, data.battlecard);
+      }
+    });
+
+    document.querySelectorAll(".curr-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".curr-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const key = btn.getAttribute("data-curr").toLowerCase();
+        document.querySelectorAll(".price-num").forEach((el) => {
+          el.textContent = el.getAttribute(`data-${key}`);
+        });
+      });
+    });
+
+    const STRIPE_PAYMENT_LINKS = {
+      "stripe-pro-29": "",
+      "stripe-scale-79": ""
+    };
+
+    document.querySelectorAll(".checkout-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const plan = btn.getAttribute("data-plan");
+        const statusEl = document.getElementById("checkout-status");
+        if (plan === "apify-ppe") {
+          activeActionMode = "mcp";
+          document.querySelectorAll(".act-tab").forEach((b) => {
+            b.classList.toggle("active", b.getAttribute("data-mode") === "mcp");
+          });
+          renderActionBox();
+          statusEl.textContent = "MCP Configuration loaded in the Action Card above — ready for Claude Desktop & Cursor.";
+        } else if (STRIPE_PAYMENT_LINKS[plan]) {
+          window.location.href = STRIPE_PAYMENT_LINKS[plan];
+        } else {
+          activeActionMode = "mcp";
+          document.querySelectorAll(".act-tab").forEach((b) => {
+            b.classList.toggle("active", b.getAttribute("data-mode") === "mcp");
+          });
+          renderActionBox();
+          statusEl.textContent = "Instant Access: Start immediately via Pay-Per-Event MCP above while dedicated team checkout opens.";
+        }
+      });
+    });
+
+    initStorefront();
+  </script>
+</body>
+</html>

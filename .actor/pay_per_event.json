@@ -1,0 +1,14 @@
+{
+  "events": {
+    "pricing-tier-extract": {
+      "title": "Extract B2B Pricing Tiers",
+      "description": "Charged per successful structured extraction of SaaS pricing plans via MCP or REST.",
+      "priceUsd": 0.02
+    },
+    "pricing-snapshot-diff": {
+      "title": "Diff Two B2B Pricing Snapshots",
+      "description": "Charged per competitive pricing & stealth paywall shift diff analysis.",
+      "priceUsd": 0.04
+    }
+  }
+}

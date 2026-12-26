@@ -1,0 +1,26 @@
+{
+  "title": "B2B SaaS Pricing & Paywall Diff Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "baselineContent": {
+      "title": "Baseline Pricing HTML or Markdown",
+      "type": "string",
+      "description": "Previous snapshot of competitor pricing page (HTML or text).",
+      "editor": "textarea"
+    },
+    "currentContent": {
+      "title": "Current Pricing HTML or Markdown",
+      "type": "string",
+      "description": "Latest snapshot of competitor pricing page (HTML or text).",
+      "editor": "textarea"
+    },
+    "vendorName": {
+      "title": "Competitor / Vendor Name",
+      "type": "string",
+      "description": "Human-readable name of the tracked SaaS vendor.",
+      "default": "Acme Cloud"
+    }
+  },
+  "required": ["currentContent"]
+}
