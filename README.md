@@ -22,10 +22,23 @@
 
 ---
 
-## 🔌 10-Second Setup for Claude Desktop, Cursor & Cline (`Streamable HTTP`)
+## 🔌 10-Second Setup for Cline, Claude Desktop & Cursor
 
-Add this block to `claude_desktop_config.json`, `.cursor/mcp.json`, or Cline MCP settings:
+### Option A: Zero-Key Local `stdio` Mode (Node.js >= 24, Zero `npm install`)
+Add this block to `cline_mcp_settings.json`, `claude_desktop_config.json`, or `.cursor/mcp.json`:
 
+```json
+{
+  "mcpServers": {
+    "pricepulse-watchdog": {
+      "command": "npx",
+      "args": ["-y", "github:Foxtrot425/pricepulse-b2b-mcp", "--stdio"]
+    }
+  }
+}
+```
+
+### Option B: Remote Streamable HTTP Mode (`POST /mcp` — Apify Standby / Cloud)
 ```json
 {
   "mcpServers": {
@@ -38,8 +51,6 @@ Add this block to `claude_desktop_config.json`, `.cursor/mcp.json`, or Cline MCP
   }
 }
 ```
-
-*(Running locally? Point `"url"` to `"http://127.0.0.1:4310/mcp"` after running `node server.ts`!)*
 
 ### Exposed MCP Tools
 1. **`watch_competitor_pricing`** *(Stateful Baseline Vault)*: Pass `competitorId`, `vendorName`, and `currentContent`. Automatically compares against the stored baseline, appends to the 90-snapshot audit history, and returns visual diffs + a **Sales Battlecard**.

@@ -1,35 +1,33 @@
 # LLM / Cline Automatic Installation Guide — PricePulse MCP
 
-This guide allows AI coding agents (Cline, Claude Code, Cursor) to install and verify **PricePulse MCP** automatically.
+This file provides deterministic, copy-paste setup instructions so **Cline**, **Claude Desktop**, **Cursor**, or **Windsurf** can install and verify **PricePulse B2B Pricing & Paywall Watchdog (`Foxtrot425/pricepulse-b2b-mcp`)** with zero API keys required.
 
-## Option A: Remote Streamable HTTP MCP (Recommended — Zero Local Setup)
-Add `"pricepulse-watchdog"` to the user's MCP settings JSON (`cline_mcp_settings.json`, `claude_desktop_config.json`, or `.cursor/mcp.json`):
+## Recommended Local / Cline Setup (`stdio` — Zero Dependencies, No API Key Needed)
 
-```json
-{
-  "mcpServers": {
-    "pricepulse-watchdog": {
-      "url": "https://apify.com/actors/b2b-pricing-paywall-diff-mcp/mcp",
-      "headers": {
-        "Authorization": "Bearer <YOUR_APIFY_API_TOKEN>"
-      }
-    }
-  }
-}
-```
+Prerequisite: **Node.js >= 24.0.0** (`node -v`).
 
-## Option B: Local Zero-Dependency Server (Node.js >= 24)
-1. Clone the repository:
+1. Clone the repository into your MCP servers directory (e.g., `~/Documents/Cline/MCP/pricepulse-b2b-mcp`):
    ```bash
    git clone https://github.com/Foxtrot425/pricepulse-b2b-mcp.git
    cd pricepulse-b2b-mcp
    ```
-2. Start the server (no `npm install` needed — uses Node 24 native TypeScript execution):
-   ```bash
-   node server.ts
+   *(No `npm install` is required — PricePulse uses zero third-party packages and runs natively on Node.js 24+.)*
+
+2. Add `"pricepulse-watchdog"` to `cline_mcp_settings.json` (or `claude_desktop_config.json` / `.cursor/mcp.json`), replacing `/ABSOLUTE/PATH/TO/` with the cloned path:
+   ```json
+   {
+     "mcpServers": {
+       "pricepulse-watchdog": {
+         "command": "node",
+         "args": ["/ABSOLUTE/PATH/TO/pricepulse-b2b-mcp/server.ts", "--stdio"]
+       }
+     }
+   }
    ```
-3. Verify health check:
+   *(Alternatively, one-liner via `npx` on Node 24+: `"command": "npx", "args": ["-y", "github:Foxtrot425/pricepulse-b2b-mcp", "--stdio"]`.)*
+
+3. Verify via JSON-RPC `tools/list`:
    ```bash
-   curl http://127.0.0.1:4310/healthz
+   printf '{"jsonrpc":"2.0","id":1,"method":"tools/list"}\n' | node server.ts --stdio
    ```
-4. Register `"http://127.0.0.1:4310/mcp"` as a Streamable HTTP MCP server in your client configuration.
+   Expected tools returned: `extract_b2b_pricing`, `diff_b2b_pricing`, `watch_competitor_pricing`.

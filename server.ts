@@ -1,16 +1,18 @@
+#!/usr/bin/env node
 /**
  * Dual-Channel Monetization & Lock-In Server (`products/b2b-pricing-diff-mcp/server.ts`)
  *
- * 1. Apify Store Standby MCP Endpoint (`POST /mcp` JSON-RPC 2.0 Streamable HTTP):
- *    - `extract_b2b_pricing`, `diff_b2b_pricing`, `watch_competitor_pricing` (persistent vault!)
- *    - Triggers Apify Pay-Per-Event (`PPE`) billing (`$0.02` / `$0.04` per call) at 0.00 AED LLM cost.
- * 2. Direct B2B Micro-SaaS Storefront & REST API (`GET /`, `GET /api/presets`, `POST /api/diff`, `POST /api/watchlist/check`):
- *    - Delivers executive visual diffs, ready-to-send Sales Battlecards, and Slack Digests.
+ * Supports BOTH:
+ * 1. Streamable HTTP MCP (`POST /mcp`) + Interactive Web Storefront (`GET /`) for Apify Standby & Cloud SaaS
+ * 2. Native `stdio` JSON-RPC 2.0 MCP (`node server.ts --stdio` / `npx -y github:Foxtrot425/pricepulse-b2b-mcp --stdio`)
+ *    for instant zero-setup installation inside Claude Desktop, Cursor, Cline, and Windsurf!
  */
 
 import fs from "node:fs";
 import http from "node:http";
+import os from "node:os";
 import path from "node:path";
+import readline from "node:readline";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { diffPricingSnapshots, extractPricingTiers } from "./extractor.ts";
 import {
@@ -23,7 +25,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_HTML_PATH = path.join(__dirname, "public", "index.html");
 const DEFAULT_VAULT_PATH =
   process.env.PRICEPULSE_VAULT_PATH ||
-  path.join(__dirname, "data", "watchlist_vault.json");
+  path.join(os.homedir(), ".pricepulse", "watchlist_vault.json");
 
 export const DEMO_SAMPLES = {
   vendorName: PRESET_SCENARIOS[0].vendorName,
@@ -80,6 +82,14 @@ export async function handleMcpJsonRpc(
         },
       },
     };
+  }
+
+  if (method === "notifications/initialized" || method.startsWith("notifications/")) {
+    return null;
+  }
+
+  if (method === "ping") {
+    return { jsonrpc: "2.0", id, result: {} };
   }
 
   if (method === "tools/list") {
@@ -317,6 +327,10 @@ export function createPricingDiffServer(vaultPath = DEFAULT_VAULT_PATH): http.Se
         const raw = await readBody(req);
         const rpcReq = JSON.parse(raw) as JsonRpcRequest;
         const rpcRes = await handleMcpJsonRpc(rpcReq, vaultPath);
+        if (rpcRes === null) {
+          res.writeHead(202).end();
+          return;
+        }
         res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
         res.end(JSON.stringify(rpcRes));
       } catch (err) {
@@ -354,18 +368,51 @@ if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href
 ) {
-  const isApifyContainer = Boolean(process.env.ACTOR_WEB_SERVER_PORT || process.env.APIFY_IS_AT_HOME);
-  const port = Number(process.env.ACTOR_WEB_SERVER_PORT || process.env.PORT || 4310);
-  const bindHost = isApifyContainer ? "0.0.0.0" : "127.0.0.1";
-  const server = createPricingDiffServer();
-  server.listen(port, bindHost, () => {
-    console.log(
-      `[PricePulse MCP & SaaS v1.1] Listening on http://${bindHost}:${port} (MCP: /mcp)`
+  if (process.argv.includes("--stdio")) {
+    const rl = readline.createInterface({
+      input: process.stdin,
+      terminal: false,
+    });
+    rl.on("line", async (line) => {
+      const trimmed = line.trim();
+      if (!trimmed) return;
+      try {
+        const reqObj = JSON.parse(trimmed) as JsonRpcRequest;
+        const resp = await handleMcpJsonRpc(reqObj);
+        if (resp !== null) {
+          process.stdout.write(JSON.stringify(resp) + "\n");
+        }
+      } catch (err) {
+        process.stdout.write(
+          JSON.stringify({
+            jsonrpc: "2.0",
+            id: null,
+            error: {
+              code: -32700,
+              message: err instanceof Error ? err.message : "Parse error",
+            },
+          }) + "\n"
+        );
+      }
+    });
+  } else {
+    const isApifyContainer = Boolean(
+      process.env.ACTOR_WEB_SERVER_PORT || process.env.APIFY_IS_AT_HOME
     );
-  });
-  const shutdown = (): void => {
-    server.close(() => process.exit(0));
-  };
-  process.on("SIGINT", shutdown);
-  process.on("SIGTERM", shutdown);
+    const port = Number(
+      process.env.ACTOR_WEB_SERVER_PORT || process.env.PORT || 4310
+    );
+    const bindHost = isApifyContainer ? "0.0.0.0" : "127.0.0.1";
+    const server = createPricingDiffServer();
+    server.listen(port, bindHost, () => {
+      console.log(
+        `[PricePulse MCP & SaaS v1.2] Listening on http://${bindHost}:${port} (MCP: /mcp)`
+      );
+    });
+    const shutdown = (): void => {
+      server.close(() => process.exit(0));
+    };
+    process.on("SIGINT", shutdown);
+    process.on("SIGTERM", shutdown);
+  }
 }

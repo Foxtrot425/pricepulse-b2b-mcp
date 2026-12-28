@@ -1,10 +1,14 @@
 {
-  "name": "b2b-pricing-paywall-diff-mcp",
-  "version": "1.1.0",
+  "name": "pricepulse-b2b-mcp",
+  "version": "1.2.0",
   "type": "module",
   "description": "Zero-LLM B2B SaaS Pricing Watchdog, Stealth Paywall Detector & Sales Battlecard MCP Server",
+  "bin": {
+    "pricepulse-b2b-mcp": "./server.ts"
+  },
   "scripts": {
-    "start": "node server.ts"
+    "start": "node server.ts",
+    "mcp:stdio": "node server.ts --stdio"
   },
   "engines": {
     "node": ">=24.0.0"
